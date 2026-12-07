@@ -2,6 +2,7 @@ package org.folio.util;
 
 import static io.restassured.RestAssured.given;
 import static org.apache.hc.core5.http.ContentType.APPLICATION_JSON;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.folio.HttpStatus.SC_BAD_REQUEST;
 import static org.folio.HttpStatus.SC_CREATED;
 import static org.folio.HttpStatus.SC_NO_CONTENT;
@@ -11,9 +12,7 @@ import static org.folio.rest.util.RestConstants.JSON_API_TYPE;
 import static org.folio.util.KbCredentialsTestUtil.STUB_USER_ID;
 import static org.folio.util.TestUtil.STUB_TENANT;
 import static org.folio.util.TestUtil.clearDataFromTable;
-import static org.hamcrest.Matchers.notNullValue;
 
-import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.filter.log.LogDetail;
 import io.restassured.http.Header;
@@ -30,6 +29,7 @@ import java.util.stream.Collectors;
 import org.folio.HttpHeaders;
 import org.folio.cache.VertxCache;
 import org.folio.okapi.common.XOkapiHeaders;
+import org.folio.rest.jaxrs.model.JsonapiError;
 import org.folio.spring.SpringContextUtil;
 import org.folio.spring.config.TestConfig;
 import org.junit.jupiter.api.AfterAll;
@@ -117,13 +117,10 @@ public abstract class IntegrationTestBase extends WireMockTestBase {
   }
 
   protected void checkResponseNotEmptyWhenStatusIs400(String path) {
-    RestAssured.given()
-      .spec(getRequestSpecification())
-      .when()
-      .get(path)
-      .then()
-      .statusCode(SC_BAD_REQUEST)
-      .body("errors.first.title", notNullValue());
+    var error = getWithStatus(path, SC_BAD_REQUEST).as(JsonapiError.class);
+
+    assertThat(error.getErrors()).isNotEmpty();
+    assertThat(error.getErrors().getFirst().getTitle()).isNotNull();
   }
 
   protected ExtractableResponse<Response> getWithOk(String resourcePath) {
