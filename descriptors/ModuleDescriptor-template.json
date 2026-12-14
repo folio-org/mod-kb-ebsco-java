@@ -369,11 +369,6 @@
           "permissionsRequired": ["kb-ebsco.kb-credentials.uc.item.get"]
         },
         {
-          "methods": ["GET"],
-          "pathPattern": "/eholdings/kb-credentials/{id}/uc/key",
-          "permissionsRequired": ["kb-ebsco.kb-credentials.uc.key.item.get"]
-        },
-        {
           "methods": ["POST"],
           "pathPattern": "/eholdings/kb-credentials/{id}/uc",
           "permissionsRequired": ["kb-ebsco.kb-credentials.uc.collection.post"]
@@ -770,11 +765,6 @@
       "permissionName": "kb-ebsco.kb-credentials.uc.item.get",
       "displayName": "get usage consolidation settings related to KB credentials",
       "description": "Get usage consolidation settings related to KB credentials"
-    },
-    {
-      "permissionName": "kb-ebsco.kb-credentials.uc.key.item.get",
-      "displayName": "get usage consolidation settings key related to KB credentials",
-      "description": "Get usage consolidation settings key related to KB credentials"
     },
     {
       "permissionName": "kb-ebsco.kb-credentials.uc.collection.post",

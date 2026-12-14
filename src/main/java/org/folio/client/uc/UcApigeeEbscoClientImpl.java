@@ -47,15 +47,11 @@ public class UcApigeeEbscoClientImpl implements UcApigeeEbscoClient {
   private static final String PUBLISHER_PLATFORM_PARAM = "publisherPlatform";
   private static final String PREVIOUS_YEAR_PARAM = "previousYear";
 
-  private static final String VERIFY_URI = "/uc/costperuse/package/1"
-                                           + "?" + FISCAL_YEAR_PARAM + "=2018&" + FISCAL_MONTH_PARAM + "=DEC&"
-                                           + ANALYSIS_CURRENCY_PARAM + "=USD&"
-                                           + AGGREGATED_FULL_TEXT_PARAM + "=true";
-
   private static final String POST_TITLES_URI = "/uc/costperuse/titles";
   private static final String GET_TITLE_URI = "/uc/costperuse/title/%s/%s";
   private static final String GET_PACKAGE_URI = "/uc/costperuse/package/%s";
   private static final String GET_METRIC_URI = "/uc/usageanalysis/analysismetrictype";
+  private static final String VERIFY_URI = GET_METRIC_URI;
 
   private final String baseUrl;
   private final WebClient webClient;
@@ -197,7 +193,7 @@ public class UcApigeeEbscoClientImpl implements UcApigeeEbscoClient {
   private HttpRequest<Buffer> configureRequest(UcConfiguration configuration, HttpRequest<Buffer> httpRequest) {
     return httpRequest
       .bearerTokenAuthentication(configuration.getAccessToken())
-      .putHeader("custkey", configuration.getCustomerKey());
+      .putHeader("custkey", configuration.getCustomerId());
   }
 
   private String postRequestParams() {

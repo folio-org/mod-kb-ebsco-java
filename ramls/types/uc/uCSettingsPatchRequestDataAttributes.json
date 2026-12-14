@@ -6,11 +6,6 @@
   "additionalProperties": false,
   "type": "object",
   "properties": {
-    "customerKey": {
-      "type": "string",
-      "description": "Encrypted customer ID",
-      "examples": "NS12345TS"
-    },
     "startMonth": {
       "type": "string",
       "description": "Fiscal starting month",

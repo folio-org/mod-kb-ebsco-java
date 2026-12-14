@@ -1,5 +1,6 @@
 ## v8.0.0 YYYY-mm-DD
 ### Breaking changes
+* Drop `GET /eholdings/kb-credentials/{id}/uc/key` endpoint ([MODKBEKBJ-878](https://folio-org.atlassian.net/browse/MODKBEKBJ-878))
 * Drop `visibilityData` field from packages request/response ([MODKBEKBJ-835](https://folio-org.atlassian.net/browse/MODKBEKBJ-835))
 * Drop `visibilityData` field from titles and resources endpoints, and `filter[name]`, `filter[isxn]`, `filter[subject]`, `filter[publisher]` query params from titles and package resources search ([MODKBEKBJ-872](https://folio-org.atlassian.net/browse/MODKBEKBJ-872))
 
@@ -22,6 +23,7 @@
 * Add managed and custom subjects to package detail record ([MODKBEKBJ-853](https://folio-org.atlassian.net/browse/MODKBEKBJ-853))
 * Support visibleSomewhere and hiddenSomewhere for package visibility filter ([MODKBEKBJ-865](https://folio-org.atlassian.net/browse/MODKBEKBJ-865))
 * Add subjects (major headings) facet and `filter[subject]` to packages search ([MODKBEKBJ-850](https://folio-org.atlassian.net/browse/MODKBEKBJ-850))
+* Use KB credentials customer ID for Usage Consolidation requests ([MODKBEKBJ-878](https://folio-org.atlassian.net/browse/MODKBEKBJ-878))
 
 ### Bug fixes
 * Fix offset handling when retrieving holdings from HoldingsIQ. ([MODKBEKBJ-825](https://folio-org.atlassian.net/browse/MODKBEKBJ-825))

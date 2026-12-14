@@ -7,6 +7,6 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 public class UcConfiguration {
 
-  private final String customerKey;
+  private final String customerId;
   private final String accessToken;
 }

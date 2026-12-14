@@ -2,7 +2,6 @@ package org.folio.rest.impl;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.matching;
-import static org.folio.HttpStatus.SC_BAD_REQUEST;
 import static org.folio.HttpStatus.SC_NOT_FOUND;
 import static org.folio.HttpStatus.SC_OK;
 import static org.folio.HttpStatus.SC_UNPROCESSABLE_CONTENT;
@@ -18,7 +17,6 @@ import static org.folio.util.TestUtil.clearDataFromTable;
 import static org.folio.util.UcCredentialsTestUtil.setUpUcCredentials;
 import static org.folio.util.UcSettingsTestUtil.METRIC_TYPE_PARAM_TRUE;
 import static org.folio.util.UcSettingsTestUtil.UC_SETTINGS_ENDPOINT;
-import static org.folio.util.UcSettingsTestUtil.UC_SETTINGS_KEY_ENDPOINT;
 import static org.folio.util.UcSettingsTestUtil.UC_SETTINGS_USER_ENDPOINT;
 import static org.folio.util.UcSettingsTestUtil.getUcSettings;
 import static org.folio.util.UcSettingsTestUtil.saveUcSettings;
@@ -32,7 +30,6 @@ import org.folio.rest.jaxrs.model.Month;
 import org.folio.rest.jaxrs.model.PlatformType;
 import org.folio.rest.jaxrs.model.UCSettings;
 import org.folio.rest.jaxrs.model.UCSettingsDataAttributes;
-import org.folio.rest.jaxrs.model.UCSettingsKey;
 import org.folio.rest.jaxrs.model.UCSettingsPatchRequest;
 import org.folio.rest.jaxrs.model.UCSettingsPatchRequestData;
 import org.folio.rest.jaxrs.model.UCSettingsPatchRequestDataAttributes;
@@ -67,20 +64,7 @@ class EholdingsUsageConsolidationImplIntegrationTest extends IntegrationTestBase
     UCSettings actual = getWithOk(UC_SETTINGS_USER_ENDPOINT).as(UCSettings.class);
 
     UCSettings expected = stubSettings.withId(settingsId);
-    expected.getAttributes().withCustomerKey("*".repeat(40));
     assertEquals(expected, actual);
-  }
-
-  @Test
-  void shouldReturnUcSettingsKeyOnGet() {
-    UCSettings stubSettings = stubSettings(credentialsId);
-    String settingsId = saveUcSettings(stubSettings, vertx);
-
-    String resourcePath = String.format(UC_SETTINGS_KEY_ENDPOINT, credentialsId);
-    UCSettingsKey actual = getWithOk(resourcePath).as(UCSettingsKey.class);
-
-    assertEquals(settingsId, actual.getId());
-    assertEquals(stubSettings.getAttributes().getCustomerKey(), actual.getAttributes().getCustomerKey());
   }
 
   @Test
@@ -95,7 +79,6 @@ class EholdingsUsageConsolidationImplIntegrationTest extends IntegrationTestBase
       .as(UCSettings.class);
 
     UCSettings expected = stubSettings.withId(settingsId);
-    expected.getAttributes().withCustomerKey("*".repeat(40));
     expected.getAttributes().withMetricType(UCSettingsDataAttributes.MetricType.TOTAL);
     assertEquals(expected, actual);
   }
@@ -109,7 +92,6 @@ class EholdingsUsageConsolidationImplIntegrationTest extends IntegrationTestBase
     UCSettings actual = getWithOk(resourcePath).as(UCSettings.class);
 
     UCSettings expected = stubSettings.withId(settingsId);
-    expected.getAttributes().withCustomerKey("*".repeat(40));
     assertEquals(expected, actual);
   }
 
@@ -187,26 +169,6 @@ class EholdingsUsageConsolidationImplIntegrationTest extends IntegrationTestBase
   }
 
   @Test
-  void shouldReturn422OnPatchWithInvalidCustomerKey() {
-    mockAuthToken();
-    mockFailed400Verification();
-    setUpUcCredentials(vertx);
-    saveUcSettings(stubSettings(credentialsId), vertx);
-
-    UCSettingsPatchRequest patchData = new UCSettingsPatchRequest()
-      .withData(new UCSettingsPatchRequestData()
-        .withType(UCSettingsPatchRequestData.Type.UC_SETTINGS)
-        .withAttributes(new UCSettingsPatchRequestDataAttributes().withCustomerKey("invalid-customer-key")));
-
-    String patchBody = Json.encode(patchData);
-    String resourcePath = String.format(UC_SETTINGS_ENDPOINT, credentialsId);
-    var error = patchWithStatus(resourcePath, patchBody, SC_UNPROCESSABLE_CONTENT)
-      .as(JsonapiError.class);
-
-    assertErrorContainsTitle(error, "Invalid UC Credentials");
-  }
-
-  @Test
   void shouldReturn201OnPostSettingsWithDefaultValues() {
     mockAuthToken();
     mockSuccessfulVerification();
@@ -266,7 +228,7 @@ class EholdingsUsageConsolidationImplIntegrationTest extends IntegrationTestBase
     var error = postWithStatus(resourcePath, postBody, SC_UNPROCESSABLE_CONTENT)
       .as(JsonapiError.class);
 
-    String expectedErrorMessage = String.format("'%s' is invalid for 'kb_credentials_id'", randomCredentialsId);
+    String expectedErrorMessage = String.format("KbCredentials not found by id: %s", randomCredentialsId);
     assertErrorContainsTitle(error, "Invalid value");
     assertErrorContainsDetail(error, expectedErrorMessage);
   }
@@ -303,11 +265,7 @@ class EholdingsUsageConsolidationImplIntegrationTest extends IntegrationTestBase
   }
 
   private void mockSuccessfulVerification() {
-    mockGet(matching("/uc/costperuse.*"), SC_OK);
-  }
-
-  private void mockFailed400Verification() {
-    mockGet(matching("/uc/costperuse.*"), SC_BAD_REQUEST);
+    mockGet(matching("/uc/usageanalysis/analysismetrictype"), SC_OK);
   }
 
   private void mockMetricTypeWithExpectedTypeId() {
@@ -324,8 +282,7 @@ class EholdingsUsageConsolidationImplIntegrationTest extends IntegrationTestBase
       .withData(new UCSettingsPostDataAttributes()
         .withType(UCSettingsPostDataAttributes.Type.UC_SETTINGS)
         .withAttributes(new UCSettingsDataAttributes()
-          .withCurrency("usd")
-          .withCustomerKey("zzz")));
+          .withCurrency("usd")));
   }
 
   private UCSettingsPostRequest getPostRequestNoDefault() {
@@ -334,7 +291,6 @@ class EholdingsUsageConsolidationImplIntegrationTest extends IntegrationTestBase
         .withType(UCSettingsPostDataAttributes.Type.UC_SETTINGS)
         .withAttributes(new UCSettingsDataAttributes()
           .withCurrency("usd")
-          .withCustomerKey("zzz")
           .withPlatformType(PlatformType.NON_PUBLISHER)
           .withStartMonth(Month.FEB)
         )
