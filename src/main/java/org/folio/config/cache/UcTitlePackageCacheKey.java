@@ -7,7 +7,7 @@ import org.folio.client.uc.configuration.GetTitlePackageUcConfiguration;
 @Value
 public class UcTitlePackageCacheKey implements Shareable {
 
-  String customerKey;
+  String customerId;
   String fiscalYear;
   String fiscalMonth;
   String analysisCurrency;
@@ -16,7 +16,7 @@ public class UcTitlePackageCacheKey implements Shareable {
   byte[] bodyHash;
 
   public UcTitlePackageCacheKey(GetTitlePackageUcConfiguration configuration, byte[] bodyHash) {
-    this.customerKey = configuration.getCustomerKey();
+    this.customerId = configuration.getCustomerId();
     this.fiscalYear = configuration.getFiscalYear();
     this.fiscalMonth = configuration.getFiscalMonth();
     this.analysisCurrency = configuration.getAnalysisCurrency();

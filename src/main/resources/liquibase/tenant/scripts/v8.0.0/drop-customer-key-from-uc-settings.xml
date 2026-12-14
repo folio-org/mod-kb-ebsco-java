@@ -1,0 +1,10 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+  <changeSet id="MODKBEKBJ-878@@drop-customer-key-from-uc-settings" author="pavlo_smahin">
+    <dropColumn tableName="usage_consolidation_settings" columnName="customer_key"/>
+  </changeSet>
+
+</databaseChangeLog>

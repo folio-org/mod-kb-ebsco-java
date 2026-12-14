@@ -8,7 +8,6 @@ import static org.folio.repository.DbMetadataUtil.mapMetadata;
 import static org.folio.repository.DbUtil.prepareQuery;
 import static org.folio.repository.SqlQueryHelper.selectQuery;
 import static org.folio.repository.uc.UcSettingsTableConstants.CURRENCY_COLUMN;
-import static org.folio.repository.uc.UcSettingsTableConstants.CUSTOMER_KEY_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.ID_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.KB_CREDENTIALS_ID_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.PLATFORM_TYPE_COLUMN;
@@ -42,16 +41,14 @@ import org.springframework.core.convert.converter.Converter;
 public class UcSettingsTestUtil {
 
   public static final String UC_SETTINGS_ENDPOINT = "eholdings/kb-credentials/%s/uc";
-  public static final String UC_SETTINGS_KEY_ENDPOINT = UC_SETTINGS_ENDPOINT + "/key";
   public static final String UC_SETTINGS_USER_ENDPOINT = "eholdings/uc";
   public static final String METRIC_TYPE_PARAM_TRUE = "?metrictype=true";
 
-  public static final String STUB_CUSTOMER_KEY = "stub-customer-key";
   public static final String STUB_CURRENCY = "USD";
   public static final Month STUB_START_MONTH = Month.APR;
   public static final PlatformType STUB_PLATFORM_TYPE = PlatformType.ALL;
 
-  private static final Converter<DbUcSettings, UCSettings> CONVERTER = new UcSettingsConverter.FromDbSecuredConverter();
+  private static final Converter<DbUcSettings, UCSettings> CONVERTER = new UcSettingsConverter.FromDbConverter();
 
   public static String saveUcSettings(UCSettings ucSettings, Vertx vertx) {
     var future = new CompletableFuture<>();
@@ -81,7 +78,6 @@ public class UcSettingsTestUtil {
       .withType(UCSettings.Type.UC_SETTINGS)
       .withAttributes(new UCSettingsDataAttributes()
         .withCredentialsId(credentialsId)
-        .withCustomerKey(STUB_CUSTOMER_KEY)
         .withStartMonth(STUB_START_MONTH)
         .withPlatformType(STUB_PLATFORM_TYPE)
         .withCurrency(STUB_CURRENCY)
@@ -97,7 +93,6 @@ public class UcSettingsTestUtil {
     return Tuple.of(
       id,
       toUUID(attributes.getCredentialsId()),
-      attributes.getCustomerKey(),
       attributes.getCurrency(),
       attributes.getStartMonth().value(),
       attributes.getPlatformType().value(),
@@ -114,7 +109,6 @@ public class UcSettingsTestUtil {
     var builder = DbUcSettings.builder()
       .id(row.getUUID(ID_COLUMN))
       .kbCredentialsId(row.getUUID(KB_CREDENTIALS_ID_COLUMN))
-      .customerKey(row.getString(CUSTOMER_KEY_COLUMN))
       .currency(row.getString(CURRENCY_COLUMN))
       .startMonth(row.getString(START_MONTH_COLUMN))
       .platformType(row.getString(PLATFORM_TYPE_COLUMN));
