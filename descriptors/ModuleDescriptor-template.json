@@ -365,8 +365,18 @@
         },
         {
           "methods": ["GET"],
+          "pathPattern": "/eholdings/uc/status",
+          "permissionsRequired": ["kb-ebsco.uc.status.item.get"]
+        },
+        {
+          "methods": ["GET"],
           "pathPattern": "/eholdings/kb-credentials/{id}/uc",
           "permissionsRequired": ["kb-ebsco.kb-credentials.uc.item.get"]
+        },
+        {
+          "methods": ["GET"],
+          "pathPattern": "/eholdings/kb-credentials/{id}/uc/status",
+          "permissionsRequired": ["kb-ebsco.kb-credentials.uc.status.item.get"]
         },
         {
           "methods": ["POST"],
@@ -377,6 +387,11 @@
           "methods": ["PATCH"],
           "pathPattern": "/eholdings/kb-credentials/{id}/uc",
           "permissionsRequired": ["kb-ebsco.kb-credentials.uc.item.patch"]
+        },
+        {
+          "methods": ["DELETE"],
+          "pathPattern": "/eholdings/kb-credentials/{id}/uc",
+          "permissionsRequired": ["kb-ebsco.kb-credentials.uc.item.delete"]
         }
       ]
     },
@@ -762,6 +777,16 @@
       "description": "Get usage consolidation settings"
     },
     {
+      "permissionName": "kb-ebsco.uc.status.item.get",
+      "displayName": "get usage consolidation status for the user's KB credentials",
+      "description": "Check whether Usage Consolidation for the user's assigned KB credentials can authenticate and reach EBSCO"
+    },
+    {
+      "permissionName": "kb-ebsco.kb-credentials.uc.status.item.get",
+      "displayName": "get usage consolidation status related to KB credentials",
+      "description": "Check whether Usage Consolidation for KB credentials can authenticate and reach EBSCO"
+    },
+    {
       "permissionName": "kb-ebsco.kb-credentials.uc.item.get",
       "displayName": "get usage consolidation settings related to KB credentials",
       "description": "Get usage consolidation settings related to KB credentials"
@@ -775,6 +800,11 @@
       "permissionName": "kb-ebsco.kb-credentials.uc.item.patch",
       "displayName": "patch usage consolidation settings related to KB credentials",
       "description": "Patch usage consolidation settings related to KB credentials"
+    },
+    {
+      "permissionName": "kb-ebsco.kb-credentials.uc.item.delete",
+      "displayName": "delete usage consolidation settings related to KB credentials",
+      "description": "Disable Usage Consolidation for KB credentials by deleting their usage consolidation settings"
     },
     {
       "permissionName": "kb-ebsco.resources-costperuse.item.get",
@@ -813,9 +843,12 @@
       "description": "All permissions for managing Usage Consolidation settings",
       "subPermissions": [
         "kb-ebsco.uc.item.get",
+        "kb-ebsco.uc.status.item.get",
         "kb-ebsco.kb-credentials.uc.item.get",
+        "kb-ebsco.kb-credentials.uc.status.item.get",
         "kb-ebsco.kb-credentials.uc.collection.post",
         "kb-ebsco.kb-credentials.uc.item.patch",
+        "kb-ebsco.kb-credentials.uc.item.delete",
         "kb-ebsco.resources-costperuse.item.get",
         "kb-ebsco.packages-costperuse.item.get",
         "kb-ebsco.package-resources-costperuse.collection.get",
