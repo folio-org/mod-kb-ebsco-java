@@ -124,10 +124,10 @@ types:
   /status:
     displayName: Usage Consolidation status
     get:
-      description: Check whether Usage Consolidation for the KB credentials can authenticate and reach EBSCO.
+      description: Check whether Usage Consolidation is set up for the KB credentials and can authenticate and reach EBSCO.
       responses:
         200:
-          description: OK. The check ran; the result says whether Usage Consolidation is connected.
+          description: OK. The result says whether Usage Consolidation is connected, and why not when it is not, including when it is not set up.
           body:
             application/vnd.api+json:
               type: uCStatus
@@ -135,13 +135,13 @@ types:
                 strict: false
                 value: !include examples/uc/uc_status_get_200_response.json
         404:
-          description: Usage Consolidation is not set up
+          description: KB credentials not found
           body:
             application/vnd.api+json:
               type: jsonapiError
               example:
                 strict: false
-                value: !include examples/uc/uc_settings_get_404_response.json
+                value: !include examples/kbCredentials/kb_credentials_get_404_response.json
 /eholdings/uc:
   displayName: Usage Consolidation settings
   get:
@@ -168,10 +168,10 @@ types:
   /status:
     displayName: Usage Consolidation status
     get:
-      description: Check whether Usage Consolidation for the user's assigned KB credentials can authenticate and reach EBSCO.
+      description: Check whether Usage Consolidation is set up for the user's assigned KB credentials and can authenticate and reach EBSCO.
       responses:
         200:
-          description: OK. The check ran; the result says whether Usage Consolidation is connected.
+          description: OK. The result says whether Usage Consolidation is connected, and why not when it is not, including when it is not set up.
           body:
             application/vnd.api+json:
               type: uCStatus
@@ -179,13 +179,13 @@ types:
                 strict: false
                 value: !include examples/uc/uc_status_get_200_response.json
         404:
-          description: Usage Consolidation is not set up
+          description: The user is not assigned to any KB credentials
           body:
             application/vnd.api+json:
               type: jsonapiError
               example:
                 strict: false
-                value: !include examples/uc/uc_settings_get_404_response.json
+                value: !include examples/uc/uc_status_user_get_404_response.json
 /eholdings/uc-credentials:
   displayName: Usage Consolidation credentials
   get:

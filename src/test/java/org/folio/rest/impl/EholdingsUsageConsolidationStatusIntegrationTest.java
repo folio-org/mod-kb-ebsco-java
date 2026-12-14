@@ -131,24 +131,42 @@ class EholdingsUsageConsolidationStatusIntegrationTest extends IntegrationTestBa
   }
 
   @Test
-  void shouldReturn404WhenUcSettingsNotExist() {
+  void shouldReturnNotEnabledWhenUcSettingsNotExist() {
     setUpUcCredentials(vertx);
 
-    var error = getWithStatus(String.format(UC_STATUS_ENDPOINT, credentialsId), SC_NOT_FOUND)
-      .as(JsonapiError.class);
+    var actual = getWithOk(String.format(UC_STATUS_ENDPOINT, credentialsId)).as(UCStatus.class);
 
-    assertErrorContainsTitle(error,
-      String.format("Usage Consolidation is not enabled for KB credentials with id [%s]", credentialsId));
+    assertThat(actual).isEqualTo(notConnected(Reason.NOT_ENABLED));
+    wm.verify(0, postRequestedFor(urlPathEqualTo(TOKEN_PATH)));
   }
 
   @Test
-  void shouldReturn404WhenUcCredentialsNotExist() {
+  void shouldReturnNotEnabledWhenUcCredentialsNotExist() {
     saveUcSettings(stubSettings(credentialsId), vertx);
 
-    var error = getWithStatus(String.format(UC_STATUS_ENDPOINT, credentialsId), SC_NOT_FOUND)
+    var actual = getWithOk(String.format(UC_STATUS_ENDPOINT, credentialsId)).as(UCStatus.class);
+
+    assertThat(actual).isEqualTo(notConnected(Reason.NOT_ENABLED));
+    wm.verify(0, postRequestedFor(urlPathEqualTo(TOKEN_PATH)));
+  }
+
+  @Test
+  void shouldReturnNotEnabledForUserCredentialsWithoutUcSettings() {
+    setUpUcCredentials(vertx);
+
+    var actual = getWithOk(UC_STATUS_USER_ENDPOINT).as(UCStatus.class);
+
+    assertThat(actual).isEqualTo(notConnected(Reason.NOT_ENABLED));
+  }
+
+  @Test
+  void shouldReturn404WhenKbCredentialsNotExist() {
+    var unknownId = "11111111-1111-1111-a111-111111111111";
+
+    var error = getWithStatus(String.format(UC_STATUS_ENDPOINT, unknownId), SC_NOT_FOUND)
       .as(JsonapiError.class);
 
-    assertErrorContainsTitle(error, "Usage Consolidation API credentials are not configured");
+    assertErrorContainsTitle(error, "KbCredentials not found by id");
   }
 
   private void givenUcConfigured() {

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
   "title": "Usage Consolidation Status object schema",
-  "description": "Result of a live check that Usage Consolidation can authenticate and reach EBSCO",
+  "description": "Whether Usage Consolidation is set up for the KB credentials and can authenticate and reach EBSCO",
   "type": "object",
   "javaType": "org.folio.rest.jaxrs.model.UCStatus",
   "additionalProperties": false,
@@ -20,17 +20,19 @@
       "properties": {
         "connected": {
           "type": "boolean",
-          "description": "Indicates that Usage Consolidation authenticated and EBSCO accepted the KB credentials customer ID",
+          "description": "Indicates that Usage Consolidation is set up for the KB credentials, authenticated, and EBSCO accepted the KB credentials customer ID",
           "example": true
         },
         "reason": {
           "type": "string",
-          "description": "Step that failed when not connected: obtaining a token (client ID/secret) or the EBSCO check (customer ID or EBSCO service)",
+          "description": "Why it is not connected: Usage Consolidation is not set up (no settings for the KB credentials, or no API credentials), obtaining a token failed (client ID/secret), or the EBSCO check failed (customer ID or EBSCO service)",
           "enum": [
+            "notEnabled",
             "authenticationFailed",
             "verificationFailed"
           ],
           "javaEnumNames": [
+            "NOT_ENABLED",
             "AUTHENTICATION_FAILED",
             "VERIFICATION_FAILED"
           ]
