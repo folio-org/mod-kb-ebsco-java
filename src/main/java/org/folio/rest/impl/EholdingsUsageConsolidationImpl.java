@@ -21,6 +21,7 @@ import org.folio.rest.jaxrs.resource.EholdingsUc;
 import org.folio.rest.util.ErrorHandler;
 import org.folio.service.uc.UcAuthenticationException;
 import org.folio.service.uc.UcSettingsService;
+import org.folio.service.uc.UcStatusService;
 import org.folio.spring.SpringContextUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -29,6 +30,8 @@ public class EholdingsUsageConsolidationImpl implements EholdingsKbCredentialsId
 
   @Autowired
   private UcSettingsService settingsService;
+  @Autowired
+  private UcStatusService statusService;
   @Autowired
   private ErrorHandler errorHandler;
 
@@ -42,6 +45,25 @@ public class EholdingsUsageConsolidationImpl implements EholdingsKbCredentialsId
     settingsService.fetchByUser(metricType, okapiHeaders)
       .thenAccept(ucSettings -> asyncResultHandler.handle(succeededFuture(
         GetEholdingsUcResponse.respond200WithApplicationVndApiJson(ucSettings))))
+      .exceptionally(errorHandler.handle(asyncResultHandler));
+  }
+
+  @Override
+  public void getEholdingsUcStatus(Map<String, String> okapiHeaders,
+                                   Handler<AsyncResult<Response>> asyncResultHandler, Context vertxContext) {
+    statusService.checkByUser(okapiHeaders)
+      .thenAccept(status -> asyncResultHandler.handle(succeededFuture(
+        GetEholdingsUcStatusResponse.respond200WithApplicationVndApiJson(status))))
+      .exceptionally(errorHandler.handle(asyncResultHandler));
+  }
+
+  @Override
+  public void getEholdingsKbCredentialsUcStatusById(String credentialsId, Map<String, String> okapiHeaders,
+                                                    Handler<AsyncResult<Response>> asyncResultHandler,
+                                                    Context vertxContext) {
+    statusService.checkByCredentialsId(credentialsId, okapiHeaders)
+      .thenAccept(status -> asyncResultHandler.handle(succeededFuture(
+        GetEholdingsKbCredentialsUcStatusByIdResponse.respond200WithApplicationVndApiJson(status))))
       .exceptionally(errorHandler.handle(asyncResultHandler));
   }
 

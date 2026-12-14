@@ -1,0 +1,7 @@
+{
+  "type": "ucStatus",
+  "attributes": {
+    "connected": false,
+    "reason": "authenticationFailed"
+  }
+}

@@ -365,8 +365,18 @@
         },
         {
           "methods": ["GET"],
+          "pathPattern": "/eholdings/uc/status",
+          "permissionsRequired": ["kb-ebsco.uc.status.item.get"]
+        },
+        {
+          "methods": ["GET"],
           "pathPattern": "/eholdings/kb-credentials/{id}/uc",
           "permissionsRequired": ["kb-ebsco.kb-credentials.uc.item.get"]
+        },
+        {
+          "methods": ["GET"],
+          "pathPattern": "/eholdings/kb-credentials/{id}/uc/status",
+          "permissionsRequired": ["kb-ebsco.kb-credentials.uc.status.item.get"]
         },
         {
           "methods": ["POST"],
@@ -762,6 +772,16 @@
       "description": "Get usage consolidation settings"
     },
     {
+      "permissionName": "kb-ebsco.uc.status.item.get",
+      "displayName": "get usage consolidation status for the user's KB credentials",
+      "description": "Check whether Usage Consolidation for the user's assigned KB credentials can authenticate and reach EBSCO"
+    },
+    {
+      "permissionName": "kb-ebsco.kb-credentials.uc.status.item.get",
+      "displayName": "get usage consolidation status related to KB credentials",
+      "description": "Check whether Usage Consolidation for KB credentials can authenticate and reach EBSCO"
+    },
+    {
       "permissionName": "kb-ebsco.kb-credentials.uc.item.get",
       "displayName": "get usage consolidation settings related to KB credentials",
       "description": "Get usage consolidation settings related to KB credentials"
@@ -813,7 +833,9 @@
       "description": "All permissions for managing Usage Consolidation settings",
       "subPermissions": [
         "kb-ebsco.uc.item.get",
+        "kb-ebsco.uc.status.item.get",
         "kb-ebsco.kb-credentials.uc.item.get",
+        "kb-ebsco.kb-credentials.uc.status.item.get",
         "kb-ebsco.kb-credentials.uc.collection.post",
         "kb-ebsco.kb-credentials.uc.item.patch",
         "kb-ebsco.resources-costperuse.item.get",

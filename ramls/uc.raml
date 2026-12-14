@@ -27,6 +27,7 @@ types:
   uCSettings: !include types/uc/uCSettings.json
   uCSettingsPostRequest: !include types/uc/uCSettingsPostRequest.json
   uCSettingsPatchRequest: !include types/uc/uCSettingsPatchRequest.json
+  uCStatus: !include types/uc/uCStatus.json
   jsonapiError: !include types/jsonapiError.json
 
 /eholdings/kb-credentials/{id}/uc:
@@ -120,6 +121,27 @@ types:
             example:
               strict: false
               value: !include examples/uc/uc_settings_patch_422_response.json
+  /status:
+    displayName: Usage Consolidation status
+    get:
+      description: Check whether Usage Consolidation for the KB credentials can authenticate and reach EBSCO.
+      responses:
+        200:
+          description: OK. The check ran; the result says whether Usage Consolidation is connected.
+          body:
+            application/vnd.api+json:
+              type: uCStatus
+              example:
+                strict: false
+                value: !include examples/uc/uc_status_get_200_response.json
+        404:
+          description: Usage Consolidation is not set up
+          body:
+            application/vnd.api+json:
+              type: jsonapiError
+              example:
+                strict: false
+                value: !include examples/uc/uc_settings_get_404_response.json
 /eholdings/uc:
   displayName: Usage Consolidation settings
   get:
@@ -143,6 +165,27 @@ types:
             example:
               strict: false
               value: !include examples/uc/uc_settings_get_404_response.json
+  /status:
+    displayName: Usage Consolidation status
+    get:
+      description: Check whether Usage Consolidation for the user's assigned KB credentials can authenticate and reach EBSCO.
+      responses:
+        200:
+          description: OK. The check ran; the result says whether Usage Consolidation is connected.
+          body:
+            application/vnd.api+json:
+              type: uCStatus
+              example:
+                strict: false
+                value: !include examples/uc/uc_status_get_200_response.json
+        404:
+          description: Usage Consolidation is not set up
+          body:
+            application/vnd.api+json:
+              type: jsonapiError
+              example:
+                strict: false
+                value: !include examples/uc/uc_settings_get_404_response.json
 /eholdings/uc-credentials:
   displayName: Usage Consolidation credentials
   get:

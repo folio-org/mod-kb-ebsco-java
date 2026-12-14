@@ -24,8 +24,10 @@
 * Support visibleSomewhere and hiddenSomewhere for package visibility filter ([MODKBEKBJ-865](https://folio-org.atlassian.net/browse/MODKBEKBJ-865))
 * Add subjects (major headings) facet and `filter[subject]` to packages search ([MODKBEKBJ-850](https://folio-org.atlassian.net/browse/MODKBEKBJ-850))
 * Use KB credentials customer ID for Usage Consolidation requests ([MODKBEKBJ-878](https://folio-org.atlassian.net/browse/MODKBEKBJ-878))
+* Add `GET /eholdings/kb-credentials/{id}/uc/status` and `GET /eholdings/uc/status` endpoints to check the Usage Consolidation connection ([MODKBEKBJ-879](https://folio-org.atlassian.net/browse/MODKBEKBJ-879))
 
 ### Bug fixes
+* Cache the Usage Consolidation token per tenant ([MODKBEKBJ-879](https://folio-org.atlassian.net/browse/MODKBEKBJ-879))
 * Fix offset handling when retrieving holdings from HoldingsIQ. ([MODKBEKBJ-825](https://folio-org.atlassian.net/browse/MODKBEKBJ-825))
 * Fix error messages format received from HoldingsIQ. ([MODKBEKBJ-826](https://folio-org.atlassian.net/browse/MODKBEKBJ-826))
 * Fix updater not returned on get access-types collection. ([MODKBEKBJ-842](https://folio-org.atlassian.net/browse/MODKBEKBJ-842))
