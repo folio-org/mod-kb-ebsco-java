@@ -5,8 +5,8 @@ import static org.folio.common.LogUtils.logSelectQuery;
 import static org.folio.db.DbUtils.createParams;
 import static org.folio.repository.DbMetadataUtil.mapMetadata;
 import static org.folio.repository.DbUtil.pgClient;
+import static org.folio.repository.kbcredentials.KbCredentialsTableConstants.CUSTOMER_ID_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.CURRENCY_COLUMN;
-import static org.folio.repository.uc.UcSettingsTableConstants.CUSTOMER_KEY_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.ID_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.KB_CREDENTIALS_ID_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.PLATFORM_TYPE_COLUMN;
@@ -27,10 +27,10 @@ import java.util.function.Function;
 import lombok.extern.log4j.Log4j2;
 import org.folio.db.RowSetUtils;
 import org.folio.db.exc.translation.DBExceptionTranslator;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
 @Log4j2
-@Component
+@Repository
 public class UcSettingsRepositoryImpl implements UcSettingsRepository {
   private final Vertx vertx;
   private final DBExceptionTranslator excTranslator;
@@ -60,7 +60,6 @@ public class UcSettingsRepositoryImpl implements UcSettingsRepository {
     Tuple params = createParams(
       id,
       ucSettings.getKbCredentialsId(),
-      ucSettings.getCustomerKey(),
       ucSettings.getCurrency(),
       ucSettings.getStartMonth(),
       ucSettings.getPlatformType(),
@@ -86,7 +85,7 @@ public class UcSettingsRepositoryImpl implements UcSettingsRepository {
              var builder = DbUcSettings.builder()
                .id(row.getUUID(ID_COLUMN))
                .kbCredentialsId(row.getUUID(KB_CREDENTIALS_ID_COLUMN))
-               .customerKey(row.getString(CUSTOMER_KEY_COLUMN))
+               .customerId(row.getString(CUSTOMER_ID_COLUMN))
                .currency(row.getString(CURRENCY_COLUMN))
                .startMonth(row.getString(START_MONTH_COLUMN))
                .platformType(row.getString(PLATFORM_TYPE_COLUMN));

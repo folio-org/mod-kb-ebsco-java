@@ -37,6 +37,7 @@ import org.folio.holdingsiq.model.CustomerResources;
 import org.folio.holdingsiq.model.ResourceId;
 import org.folio.holdingsiq.model.Title;
 import org.folio.repository.holdings.DbHoldingInfo;
+import org.folio.repository.uc.DbUcSettings;
 import org.folio.rest.exception.InputValidationException;
 import org.folio.rest.jaxrs.model.Order;
 import org.folio.rest.jaxrs.model.PackageCostPerUse;
@@ -45,7 +46,6 @@ import org.folio.rest.jaxrs.model.ResourceCostPerUse;
 import org.folio.rest.jaxrs.model.ResourceCostPerUseCollection;
 import org.folio.rest.jaxrs.model.ResourceCostPerUseCollectionItem;
 import org.folio.rest.jaxrs.model.TitleCostPerUse;
-import org.folio.rest.jaxrs.model.UCSettings;
 import org.folio.rest.util.template.RmApiTemplateContext;
 import org.folio.rest.util.template.RmApiTemplateFactory;
 import org.folio.rmapi.result.PackageCostPerUseResult;
@@ -56,7 +56,6 @@ import org.folio.service.holdings.HoldingsService;
 import org.folio.service.uc.sorting.CostPerUseSort;
 import org.folio.service.uc.sorting.UcSortingComparatorProvider;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Service;
 
@@ -80,7 +79,6 @@ public class UcCostPerUseServiceImpl implements UcCostPerUseService {
   @Autowired
   private UcAuthService authService;
   @Autowired
-  @Qualifier("nonSecuredUcSettingsService")
   private UcSettingsService settingsService;
   @Autowired
   private HoldingsService holdingsService;
@@ -392,7 +390,7 @@ public class UcCostPerUseServiceImpl implements UcCostPerUseService {
     MutableObject<PlatformType> platformTypeHolder,
     Map<String, String> okapiHeaders) {
     return authService.authenticate(okapiHeaders)
-      .thenCombine(settingsService.fetchByUser(false, okapiHeaders),
+      .thenCombine(settingsService.fetchByUser(okapiHeaders),
         toCommonUcConfiguration(platform, fiscalYear, platformTypeHolder)
       );
   }
@@ -403,19 +401,19 @@ public class UcCostPerUseServiceImpl implements UcCostPerUseService {
     RmApiTemplateContext context) {
     Map<String, String> okapiHeaders = context.getRequestContext().getHeaders();
     return authService.authenticate(okapiHeaders)
-      .thenCombine(settingsService.fetchByCredentialsId(context.getCredentialsId(), false, okapiHeaders),
+      .thenCombine(settingsService.fetchByCredentialsId(context.getCredentialsId(), okapiHeaders),
         toCommonUcConfiguration(platform, fiscalYear, platformTypeHolder)
       );
   }
 
-  private BiFunction<String, UCSettings, CommonUcConfiguration> toCommonUcConfiguration(
+  private BiFunction<String, DbUcSettings, CommonUcConfiguration> toCommonUcConfiguration(
     String platform, String fiscalYear,
     MutableObject<PlatformType> platformTypeHolder) {
     return (authToken, ucSettings) -> {
       if (platform == null) {
         log.info("toCommonUcConfiguration:: Setting platformTypeHolder: {} value and building "
-                 + "CommonUcConfiguration object", ucSettings.getAttributes().getPlatformType());
-        platformTypeHolder.setValue(ucSettings.getAttributes().getPlatformType());
+                 + "CommonUcConfiguration object", ucSettings.getPlatformType());
+        platformTypeHolder.setValue(PlatformType.fromValue(ucSettings.getPlatformType()));
       } else {
         log.info("toCommonUcConfiguration:: Setting platformTypeHolder: {} value and building "
                  + "CommonUcConfiguration object", PlatformType.fromValue(platform));
@@ -469,12 +467,14 @@ public class UcCostPerUseServiceImpl implements UcCostPerUseService {
     return client.getTitleCostPerUse(valueOf(id.titleIdPart()), valueOf(id.packageIdPart()), configuration);
   }
 
-  private CommonUcConfiguration createCommonConfiguration(UCSettings ucSettings, String fiscalYear, String authToken) {
+  private CommonUcConfiguration createCommonConfiguration(DbUcSettings ucSettings,
+                                                          String fiscalYear,
+                                                          String authToken) {
     return CommonUcConfiguration.builder()
       .accessToken(authToken)
-      .customerKey(ucSettings.getAttributes().getCustomerKey())
-      .analysisCurrency(ucSettings.getAttributes().getCurrency())
-      .fiscalMonth(ucSettings.getAttributes().getStartMonth().value())
+      .customerId(ucSettings.getCustomerId())
+      .analysisCurrency(ucSettings.getCurrency())
+      .fiscalMonth(ucSettings.getStartMonth())
       .fiscalYear(fiscalYear)
       .build();
   }
@@ -482,7 +482,7 @@ public class UcCostPerUseServiceImpl implements UcCostPerUseService {
   private GetTitleUcConfiguration createGetTitleConfiguration(CommonUcConfiguration ucConfiguration) {
     return GetTitleUcConfiguration.builder()
       .accessToken(ucConfiguration.getAccessToken())
-      .customerKey(ucConfiguration.getCustomerKey())
+      .customerId(ucConfiguration.getCustomerId())
       .analysisCurrency(ucConfiguration.getAnalysisCurrency())
       .fiscalMonth(ucConfiguration.getFiscalMonth())
       .fiscalYear(ucConfiguration.getFiscalYear())
@@ -493,7 +493,7 @@ public class UcCostPerUseServiceImpl implements UcCostPerUseService {
   private GetPackageUcConfiguration createGetPackageConfiguration(CommonUcConfiguration ucConfiguration) {
     return GetPackageUcConfiguration.builder()
       .accessToken(ucConfiguration.getAccessToken())
-      .customerKey(ucConfiguration.getCustomerKey())
+      .customerId(ucConfiguration.getCustomerId())
       .analysisCurrency(ucConfiguration.getAnalysisCurrency())
       .fiscalMonth(ucConfiguration.getFiscalMonth())
       .fiscalYear(ucConfiguration.getFiscalYear())
@@ -505,7 +505,7 @@ public class UcCostPerUseServiceImpl implements UcCostPerUseService {
                                                                             boolean isPublisher) {
     return GetTitlePackageUcConfiguration.builder()
       .accessToken(ucConfiguration.getAccessToken())
-      .customerKey(ucConfiguration.getCustomerKey())
+      .customerId(ucConfiguration.getCustomerId())
       .analysisCurrency(ucConfiguration.getAnalysisCurrency())
       .fiscalMonth(ucConfiguration.getFiscalMonth())
       .fiscalYear(ucConfiguration.getFiscalYear())

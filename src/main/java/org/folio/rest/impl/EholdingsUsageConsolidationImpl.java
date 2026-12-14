@@ -23,13 +23,11 @@ import org.folio.service.uc.UcAuthenticationException;
 import org.folio.service.uc.UcSettingsService;
 import org.folio.spring.SpringContextUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 
 @SuppressWarnings("java:S6813")
 public class EholdingsUsageConsolidationImpl implements EholdingsKbCredentialsIdUc, EholdingsUc {
 
   @Autowired
-  @Qualifier("securedUcSettingsService")
   private UcSettingsService settingsService;
   @Autowired
   private ErrorHandler errorHandler;
@@ -76,16 +74,6 @@ public class EholdingsUsageConsolidationImpl implements EholdingsKbCredentialsId
     settingsService.update(credentialsId, entity, okapiHeaders)
       .thenAccept(unused -> asyncResultHandler.handle(succeededFuture(
         PatchEholdingsKbCredentialsUcByIdResponse.respond204())))
-      .exceptionally(errorHandler.handle(asyncResultHandler));
-  }
-
-  @Override
-  public void getEholdingsKbCredentialsUcKeyById(String credentialsId, Map<String, String> okapiHeaders,
-                                                 Handler<AsyncResult<Response>> asyncResultHandler,
-                                                 Context vertxContext) {
-    settingsService.fetchKeyByCredentialsId(credentialsId, okapiHeaders)
-      .thenAccept(ucSettingsKey -> asyncResultHandler.handle(succeededFuture(
-        GetEholdingsKbCredentialsUcKeyByIdResponse.respond200WithApplicationVndApiJson(ucSettingsKey))))
       .exceptionally(errorHandler.handle(asyncResultHandler));
   }
 
