@@ -9,4 +9,6 @@ public interface UcSettingsRepository {
   CompletableFuture<Optional<DbUcSettings>> findByCredentialsId(UUID credentialsId, String tenant);
 
   CompletableFuture<DbUcSettings> save(DbUcSettings ucSettings, String tenant);
+
+  CompletableFuture<Void> deleteByCredentialsId(UUID credentialsId, String tenant);
 }

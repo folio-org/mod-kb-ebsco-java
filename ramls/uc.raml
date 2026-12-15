@@ -121,6 +121,19 @@ types:
             example:
               strict: false
               value: !include examples/uc/uc_settings_patch_422_response.json
+  delete:
+    description: Disable Usage Consolidation for the KB credentials by deleting their Usage Consolidation settings. The API credentials are shared by all KB credentials and are kept.
+    responses:
+      204:
+        description: No Content. The settings are deleted, or there were none.
+      404:
+        description: KB credentials not found
+        body:
+          application/vnd.api+json:
+            type: jsonapiError
+            example:
+              strict: false
+              value: !include examples/kbCredentials/kb_credentials_get_404_response.json
   /status:
     displayName: Usage Consolidation status
     get:

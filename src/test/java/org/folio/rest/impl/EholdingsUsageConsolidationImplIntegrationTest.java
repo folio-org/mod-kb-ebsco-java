@@ -2,6 +2,7 @@ package org.folio.rest.impl;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.matching;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.folio.HttpStatus.SC_NOT_FOUND;
 import static org.folio.HttpStatus.SC_OK;
 import static org.folio.HttpStatus.SC_UNPROCESSABLE_CONTENT;
@@ -14,6 +15,7 @@ import static org.folio.util.KbCredentialsTestUtil.API_URL;
 import static org.folio.util.KbCredentialsTestUtil.CREDENTIALS_NAME;
 import static org.folio.util.KbCredentialsTestUtil.saveKbCredentials;
 import static org.folio.util.TestUtil.clearDataFromTable;
+import static org.folio.util.UcCredentialsTestUtil.getUcCredentials;
 import static org.folio.util.UcCredentialsTestUtil.setUpUcCredentials;
 import static org.folio.util.UcSettingsTestUtil.METRIC_TYPE_PARAM_TRUE;
 import static org.folio.util.UcSettingsTestUtil.UC_SETTINGS_ENDPOINT;
@@ -262,6 +264,38 @@ class EholdingsUsageConsolidationImplIntegrationTest extends IntegrationTestBase
 
     String expectedErrorMessage = "Invalid UC API Credentials";
     assertErrorContainsTitle(error, expectedErrorMessage);
+  }
+
+  @Test
+  void shouldDeleteOnlyTheKbSettingsOnDelete() {
+    setUpUcCredentials(vertx);
+    var otherCredentialsId = saveKbCredentials("https://other.ebsco.io", "OTHER_NAME", STUB_API_KEY,
+      "OTHER_CUSTOMER_ID", vertx);
+    saveUcSettings(stubSettings(credentialsId), vertx);
+    saveUcSettings(stubSettings(otherCredentialsId), vertx);
+
+    deleteWithNoContent(String.format(UC_SETTINGS_ENDPOINT, credentialsId));
+
+    assertThat(getUcSettings(vertx))
+      .extracting(settings -> settings.getAttributes().getCredentialsId())
+      .containsExactly(otherCredentialsId);
+    assertThat(getUcCredentials(vertx)).isNotNull();
+  }
+
+  @Test
+  void shouldReturn204OnDeleteWhenSettingsNotExist() {
+    deleteWithNoContent(String.format(UC_SETTINGS_ENDPOINT, credentialsId));
+
+    assertThat(getUcSettings(vertx)).isEmpty();
+  }
+
+  @Test
+  void shouldReturn404OnDeleteWhenKbCredentialsNotExist() {
+    var resourcePath = String.format(UC_SETTINGS_ENDPOINT, UUID.randomUUID());
+
+    var error = deleteWithStatus(resourcePath, SC_NOT_FOUND).as(JsonapiError.class);
+
+    assertErrorContainsTitle(error, "KbCredentials not found by id");
   }
 
   private void mockSuccessfulVerification() {

@@ -89,6 +89,16 @@ public class EholdingsUsageConsolidationImpl implements EholdingsKbCredentialsId
   }
 
   @Override
+  public void deleteEholdingsKbCredentialsUcById(String credentialsId, Map<String, String> okapiHeaders,
+                                                 Handler<AsyncResult<Response>> asyncResultHandler,
+                                                 Context vertxContext) {
+    settingsService.delete(credentialsId, okapiHeaders)
+      .thenAccept(unused -> asyncResultHandler.handle(succeededFuture(
+        DeleteEholdingsKbCredentialsUcByIdResponse.respond204())))
+      .exceptionally(errorHandler.handle(asyncResultHandler));
+  }
+
+  @Override
   public void patchEholdingsKbCredentialsUcById(String credentialsId, UCSettingsPatchRequest entity,
                                                 Map<String, String> okapiHeaders,
                                                 Handler<AsyncResult<Response>> asyncResultHandler,

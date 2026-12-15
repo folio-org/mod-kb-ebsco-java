@@ -387,6 +387,11 @@
           "methods": ["PATCH"],
           "pathPattern": "/eholdings/kb-credentials/{id}/uc",
           "permissionsRequired": ["kb-ebsco.kb-credentials.uc.item.patch"]
+        },
+        {
+          "methods": ["DELETE"],
+          "pathPattern": "/eholdings/kb-credentials/{id}/uc",
+          "permissionsRequired": ["kb-ebsco.kb-credentials.uc.item.delete"]
         }
       ]
     },
@@ -797,6 +802,11 @@
       "description": "Patch usage consolidation settings related to KB credentials"
     },
     {
+      "permissionName": "kb-ebsco.kb-credentials.uc.item.delete",
+      "displayName": "delete usage consolidation settings related to KB credentials",
+      "description": "Disable Usage Consolidation for KB credentials by deleting their usage consolidation settings"
+    },
+    {
       "permissionName": "kb-ebsco.resources-costperuse.item.get",
       "displayName": "get cost-per-use information for a resource",
       "description": "Get cost-per-use information for a resource"
@@ -838,6 +848,7 @@
         "kb-ebsco.kb-credentials.uc.status.item.get",
         "kb-ebsco.kb-credentials.uc.collection.post",
         "kb-ebsco.kb-credentials.uc.item.patch",
+        "kb-ebsco.kb-credentials.uc.item.delete",
         "kb-ebsco.resources-costperuse.item.get",
         "kb-ebsco.packages-costperuse.item.get",
         "kb-ebsco.package-resources-costperuse.collection.get",

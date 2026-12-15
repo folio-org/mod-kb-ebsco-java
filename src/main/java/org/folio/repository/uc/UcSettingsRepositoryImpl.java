@@ -1,5 +1,7 @@
 package org.folio.repository.uc;
 
+import static org.folio.common.FunctionUtils.nothing;
+import static org.folio.common.LogUtils.logDeleteQuery;
 import static org.folio.common.LogUtils.logInsertQuery;
 import static org.folio.common.LogUtils.logSelectQuery;
 import static org.folio.db.DbUtils.createParams;
@@ -11,6 +13,7 @@ import static org.folio.repository.uc.UcSettingsTableConstants.ID_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.KB_CREDENTIALS_ID_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.PLATFORM_TYPE_COLUMN;
 import static org.folio.repository.uc.UcSettingsTableConstants.START_MONTH_COLUMN;
+import static org.folio.repository.uc.UcSettingsTableConstants.deleteUcSettingsByCredentialsId;
 import static org.folio.repository.uc.UcSettingsTableConstants.insertUcSettings;
 import static org.folio.repository.uc.UcSettingsTableConstants.selectUcSettingsByCredentialsId;
 import static org.folio.util.FutureUtils.mapResult;
@@ -76,6 +79,18 @@ public class UcSettingsRepositoryImpl implements UcSettingsRepository {
     pgClient(tenant, vertx).execute(query, params, promise::handle);
 
     return mapResult(promise.future().recover(excTranslator.translateOrPassBy()), setId(ucSettings, id));
+  }
+
+  @Override
+  public CompletableFuture<Void> deleteByCredentialsId(UUID credentialsId, String tenant) {
+    String query = deleteUcSettingsByCredentialsId(tenant);
+    Tuple params = createParams(credentialsId);
+
+    logDeleteQuery(log, query, params);
+    Promise<RowSet<Row>> promise = Promise.promise();
+    pgClient(tenant, vertx).execute(query, params, promise::handle);
+
+    return mapResult(promise.future().recover(excTranslator.translateOrPassBy()), nothing());
   }
 
   private Optional<DbUcSettings> mapUcSettings(RowSet<Row> rows) {
