@@ -9,6 +9,7 @@ import static org.folio.repository.DbMetadataUtil.UPDATED_DATE_COLUMN;
 import static org.folio.repository.DbUtil.getKbCredentialsTableName;
 import static org.folio.repository.DbUtil.getUcSettingsTableName;
 import static org.folio.repository.DbUtil.prepareQuery;
+import static org.folio.repository.SqlQueryHelper.deleteQuery;
 import static org.folio.repository.SqlQueryHelper.insertQuery;
 import static org.folio.repository.SqlQueryHelper.leftJoinQuery;
 import static org.folio.repository.SqlQueryHelper.selectQuery;
@@ -39,12 +40,20 @@ public final class UcSettingsTableConstants {
       getKbCredentialsTableName(tenantId));
   }
 
+  public static String deleteUcSettingsByCredentialsId(String tenantId) {
+    return prepareQuery(deleteUcSettingsByCredentialsIdQuery(), getUcSettingsTableName(tenantId));
+  }
+
   public static String insertUcSettings(String tenantId) {
     return prepareQuery(insertUcSettings(), getUcSettingsTableName(tenantId));
   }
 
   public static String insertUcSettings() {
     return insertQuery(ALL_COLUMNS) + " " + updateOnConflictedIdQuery(ID_COLUMN, ALL_COLUMNS) + ";";
+  }
+
+  private static String deleteUcSettingsByCredentialsIdQuery() {
+    return deleteQuery() + " " + whereQuery(KB_CREDENTIALS_ID_COLUMN) + ";";
   }
 
   private static String selectUcSettingsByCredentialsIdQuery() {

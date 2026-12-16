@@ -83,6 +83,14 @@ public class UcSettingsServiceImpl implements UcSettingsService {
   }
 
   @Override
+  public CompletableFuture<Void> delete(String credentialsId, Map<String, String> okapiHeaders) {
+    log.info("delete:: Deleting Uc Settings by credentialsId: {}", credentialsId);
+    // fails with 404 only when the KB credentials do not exist: deleting missing settings is not an error
+    return kbCredentialsService.findById(credentialsId, okapiHeaders)
+      .thenCompose(kbCredentials -> repository.deleteByCredentialsId(toUUID(credentialsId), tenantId(okapiHeaders)));
+  }
+
+  @Override
   public CompletableFuture<Void> update(String credentialsId, UCSettingsPatchRequest patchRequest,
                                         Map<String, String> okapiHeaders) {
     log.debug("update:: Update Uc Settings by credentialsId: {}, patchRequest data id: {}",
