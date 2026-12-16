@@ -24,6 +24,7 @@ import org.folio.holdingsiq.model.PackagePut;
 import org.folio.holdingsiq.model.Packages;
 import org.folio.holdingsiq.model.RequestContext;
 import org.folio.holdingsiq.model.Resources;
+import org.folio.holdingsiq.model.Visibility;
 import org.folio.holdingsiq.service.exception.ResourceNotFoundException;
 import org.folio.okapi.common.XOkapiHeaders;
 import org.folio.properties.common.SearchProperties;
@@ -54,6 +55,7 @@ import org.folio.util.TestFutureFailedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.convert.converter.Converter;
@@ -258,6 +260,22 @@ class PackageServiceTest {
   }
 
   @Test
+  void shouldSendCurrentVisibilityWhenUnselectingManagedPackage() {
+    var currentVisibility = List.of(new Visibility("PF", false, null));
+
+    var sentBody = updateManagedPackage(false, currentVisibility);
+
+    assertEquals(PackagePut.builder().isSelected(false).visibilityDetails(currentVisibility).build(), sentBody);
+  }
+
+  @Test
+  void shouldNotAddVisibilityWhenUpdatingSelectedManagedPackage() {
+    var sentBody = updateManagedPackage(true, List.of(new Visibility("PF", false, null)));
+
+    assertEquals(PackagePut.builder().isSelected(true).build(), sentBody);
+  }
+
+  @Test
   void shouldThrowWhenDeletingNonCustomPackage() {
     var packageId = new PackageId(19, 3964);
     var packageData = PackageData.builder().vendorId(19).packageId(3964).isCustom(false).build();
@@ -298,6 +316,28 @@ class PackageServiceTest {
 
     assertSame(attributes, result);
     verify(validationService).validatePackageTagsPutRequest(entity);
+  }
+
+  private PackagePut updateManagedPackage(boolean isSelected, List<Visibility> currentVisibility) {
+    var packageId = new PackageId(19, 3964);
+    var originalPackage = PackageData.builder().vendorId(19).packageId(3964).isCustom(false)
+      .visibilityDetails(currentVisibility)
+      .build();
+    var entity = buildPutRequest(false, null);
+    entity.getData().getAttributes().setIsSelected(isSelected);
+    when(packagesRmApiService.retrievePackage(packageId)).thenReturn(completedFuture(originalPackage));
+    when(packageAccessTypeService.fetchAccessType(null, context)).thenReturn(completedFuture(null));
+    when(requestConvertionService.convertManagedPackagePutRequest(entity))
+      .thenReturn(PackagePut.builder().isSelected(isSelected).build());
+    when(packagesRmApiService.updatePackage(eq(3964), any())).thenReturn(completedFuture(null));
+    when(packageAccessTypeService.assignAccessType(any(), any(), eq(context)))
+      .thenAnswer(invocation -> completedFuture(invocation.getArgument(1)));
+
+    result(packageService.updatePackage(packageId, entity, context));
+
+    var bodyCaptor = ArgumentCaptor.forClass(PackagePut.class);
+    verify(packagesRmApiService).updatePackage(eq(3964), bodyCaptor.capture());
+    return bodyCaptor.getValue();
   }
 
   private PackagePostRequest buildPostRequest(String accessTypeId) {
