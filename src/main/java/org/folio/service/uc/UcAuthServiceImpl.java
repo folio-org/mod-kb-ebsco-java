@@ -22,7 +22,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class UcAuthServiceImpl implements UcAuthService {
 
-  public static final String TOKEN_CACHE_KEY = "TOKEN_KEY";
   public static final String INVALID_CREDENTIALS_MESSAGE = "Invalid UC API Credentials";
   public static final String INVALID_UC_CREDENTIALS_MESSAGE = "Invalid Usage Consolidation Credentials";
 
@@ -40,7 +39,13 @@ public class UcAuthServiceImpl implements UcAuthService {
 
   @Override
   public CompletableFuture<String> authenticate(Map<String, String> okapiHeaders) {
-    return ucTokenCache.getValueOrLoad(TOKEN_CACHE_KEY, () -> loadToken(tenantId(okapiHeaders)));
+    var tenantId = tenantId(okapiHeaders);
+    return ucTokenCache.getValueOrLoad(tenantId, () -> loadToken(tenantId));
+  }
+
+  @Override
+  public void invalidateToken(Map<String, String> okapiHeaders) {
+    ucTokenCache.invalidate(tenantId(okapiHeaders));
   }
 
   @Override
@@ -69,7 +74,7 @@ public class UcAuthServiceImpl implements UcAuthService {
     return validate(credentials)
       .thenCompose(v -> repository.delete(tenantId(okapiHeaders)))
       .thenCompose(v -> repository.save(credentials, tenantId(okapiHeaders)))
-      .thenAccept(v -> ucTokenCache.invalidateAll());
+      .thenAccept(v -> invalidateToken(okapiHeaders));
   }
 
   private CompletableFuture<Void> validate(DbUcCredentials credentials) {

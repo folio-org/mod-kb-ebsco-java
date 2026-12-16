@@ -19,6 +19,12 @@ public interface UcSettingsService {
   CompletableFuture<DbUcSettings> fetchByCredentialsId(String credentialsId,
                                                      Map<String, String> okapiHeaders);
 
+  /**
+   * Disables Usage Consolidation for the KB credentials: deletes their settings, if any.
+   * The API credentials are shared by all KB credentials, so they are kept.
+   */
+  CompletableFuture<Void> delete(String credentialsId, Map<String, String> okapiHeaders);
+
   CompletableFuture<Void> update(String credentialsId, UCSettingsPatchRequest patchRequest,
                                  Map<String, String> okapiHeaders);
 

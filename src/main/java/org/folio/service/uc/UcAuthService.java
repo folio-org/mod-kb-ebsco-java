@@ -12,6 +12,8 @@ public interface UcAuthService {
 
   CompletableFuture<String> authenticate(Map<String, String> okapiHeaders);
 
+  void invalidateToken(Map<String, String> okapiHeaders);
+
   CompletableFuture<UCCredentialsClientId> getClientId(Map<String, String> okapiHeaders);
 
   CompletableFuture<UCCredentialsClientSecret> getClientSecret(Map<String, String> okapiHeaders);
