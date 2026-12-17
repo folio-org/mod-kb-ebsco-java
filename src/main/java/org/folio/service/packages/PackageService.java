@@ -192,10 +192,21 @@ public class PackageService {
       packagePutBody = requestConvertionService.convertCustomPackagePutRequest(entity);
     } else {
       validationService.validateManagedPackagePutRequest(entity);
-      packagePutBody = requestConvertionService.convertManagedPackagePutRequest(entity);
+      packagePutBody = withCurrentVisibilityOnUnselect(
+        requestConvertionService.convertManagedPackagePutRequest(entity), originalPackage);
     }
     return context.getPackagesService()
       .updatePackage(originalPackage.getPackageId(), packagePutBody);
+  }
+
+  /**
+   * HoldingsIQ fails to unselect a package when visibility is null, while the request validation does not allow
+   * the client to send visibility for an unselected package, so the current visibility is sent back.
+   */
+  private PackagePut withCurrentVisibilityOnUnselect(PackagePut packagePut, PackageData originalPackage) {
+    return BooleanUtils.isFalse(packagePut.getIsSelected())
+           ? packagePut.toBuilder().visibilityDetails(originalPackage.getVisibilityDetails()).build()
+           : packagePut;
   }
 
   private void validateIsCustomMatch(Boolean isOriginalCustom, Boolean isUpdatableCustom) {
