@@ -11,7 +11,7 @@ public class DbUcSettings extends DbMetadata {
 
   UUID id;
   UUID kbCredentialsId;
-  String customerKey;
+  String customerId;
   String startMonth;
   String currency;
   String platformType;

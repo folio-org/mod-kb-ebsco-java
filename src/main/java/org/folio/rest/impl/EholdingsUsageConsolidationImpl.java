@@ -21,16 +21,17 @@ import org.folio.rest.jaxrs.resource.EholdingsUc;
 import org.folio.rest.util.ErrorHandler;
 import org.folio.service.uc.UcAuthenticationException;
 import org.folio.service.uc.UcSettingsService;
+import org.folio.service.uc.UcStatusService;
 import org.folio.spring.SpringContextUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 
 @SuppressWarnings("java:S6813")
 public class EholdingsUsageConsolidationImpl implements EholdingsKbCredentialsIdUc, EholdingsUc {
 
   @Autowired
-  @Qualifier("securedUcSettingsService")
   private UcSettingsService settingsService;
+  @Autowired
+  private UcStatusService statusService;
   @Autowired
   private ErrorHandler errorHandler;
 
@@ -44,6 +45,25 @@ public class EholdingsUsageConsolidationImpl implements EholdingsKbCredentialsId
     settingsService.fetchByUser(metricType, okapiHeaders)
       .thenAccept(ucSettings -> asyncResultHandler.handle(succeededFuture(
         GetEholdingsUcResponse.respond200WithApplicationVndApiJson(ucSettings))))
+      .exceptionally(errorHandler.handle(asyncResultHandler));
+  }
+
+  @Override
+  public void getEholdingsUcStatus(Map<String, String> okapiHeaders,
+                                   Handler<AsyncResult<Response>> asyncResultHandler, Context vertxContext) {
+    statusService.checkByUser(okapiHeaders)
+      .thenAccept(status -> asyncResultHandler.handle(succeededFuture(
+        GetEholdingsUcStatusResponse.respond200WithApplicationVndApiJson(status))))
+      .exceptionally(errorHandler.handle(asyncResultHandler));
+  }
+
+  @Override
+  public void getEholdingsKbCredentialsUcStatusById(String credentialsId, Map<String, String> okapiHeaders,
+                                                    Handler<AsyncResult<Response>> asyncResultHandler,
+                                                    Context vertxContext) {
+    statusService.checkByCredentialsId(credentialsId, okapiHeaders)
+      .thenAccept(status -> asyncResultHandler.handle(succeededFuture(
+        GetEholdingsKbCredentialsUcStatusByIdResponse.respond200WithApplicationVndApiJson(status))))
       .exceptionally(errorHandler.handle(asyncResultHandler));
   }
 
@@ -69,6 +89,16 @@ public class EholdingsUsageConsolidationImpl implements EholdingsKbCredentialsId
   }
 
   @Override
+  public void deleteEholdingsKbCredentialsUcById(String credentialsId, Map<String, String> okapiHeaders,
+                                                 Handler<AsyncResult<Response>> asyncResultHandler,
+                                                 Context vertxContext) {
+    settingsService.delete(credentialsId, okapiHeaders)
+      .thenAccept(unused -> asyncResultHandler.handle(succeededFuture(
+        DeleteEholdingsKbCredentialsUcByIdResponse.respond204())))
+      .exceptionally(errorHandler.handle(asyncResultHandler));
+  }
+
+  @Override
   public void patchEholdingsKbCredentialsUcById(String credentialsId, UCSettingsPatchRequest entity,
                                                 Map<String, String> okapiHeaders,
                                                 Handler<AsyncResult<Response>> asyncResultHandler,
@@ -76,16 +106,6 @@ public class EholdingsUsageConsolidationImpl implements EholdingsKbCredentialsId
     settingsService.update(credentialsId, entity, okapiHeaders)
       .thenAccept(unused -> asyncResultHandler.handle(succeededFuture(
         PatchEholdingsKbCredentialsUcByIdResponse.respond204())))
-      .exceptionally(errorHandler.handle(asyncResultHandler));
-  }
-
-  @Override
-  public void getEholdingsKbCredentialsUcKeyById(String credentialsId, Map<String, String> okapiHeaders,
-                                                 Handler<AsyncResult<Response>> asyncResultHandler,
-                                                 Context vertxContext) {
-    settingsService.fetchKeyByCredentialsId(credentialsId, okapiHeaders)
-      .thenAccept(ucSettingsKey -> asyncResultHandler.handle(succeededFuture(
-        GetEholdingsKbCredentialsUcKeyByIdResponse.respond200WithApplicationVndApiJson(ucSettingsKey))))
       .exceptionally(errorHandler.handle(asyncResultHandler));
   }
 

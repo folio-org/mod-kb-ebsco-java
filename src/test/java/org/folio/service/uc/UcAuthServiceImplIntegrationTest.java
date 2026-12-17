@@ -87,6 +87,20 @@ class UcAuthServiceImplIntegrationTest extends IntegrationTestBase {
   }
 
   @Test
+  void doNotShareCachedTokenBetweenTenants() {
+    var mockedToken = new UcAuthToken("access-token", "token-type", 1000L, "scope");
+    when(httpResponse.statusCode()).thenReturn(SC_OK);
+    when(httpResponse.body()).thenReturn(JsonObject.mapFrom(mockedToken));
+    setUpUcCredentials(vertx);
+    result(ucAuthService.authenticate(HEADERS));
+
+    var otherTenantHeaders = new CaseInsensitiveMap<>(Map.of(XOkapiHeaders.TENANT, "other_tenant"));
+    var otherTenantResult = ucAuthService.authenticate(otherTenantHeaders);
+
+    assertThrows(TestFutureFailedException.class, () -> result(otherTenantResult));
+  }
+
+  @Test
   void returnTokenWhenCredentialsAreNotExist() {
     var authResult = ucAuthService.authenticate(HEADERS);
     var ex = assertThrows(TestFutureFailedException.class, () -> result(authResult));
